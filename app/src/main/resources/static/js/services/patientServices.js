@@ -27,31 +27,41 @@ export async function patientSignup(data) {
   }
 }
 
-//For logging in patient
+// For logging in patient
 export async function patientLogin(data) {
-  console.log("patientLogin :: ", data)
+  console.log("patientLogin :: ", data);
+
   return await fetch(`${PATIENT_API}/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify({
+      identifier: data.email,
+      password: data.password
+    })
   });
-
-
 }
+
 
 // For getting patient data (name ,id , etc ). Used in booking appointments
 export async function getPatientData(token) {
-  try {
-    const response = await fetch(`${PATIENT_API}/${token}`);
-    const data = await response.json();
-    if (response.ok) return data.patient;
-    return null;
-  } catch (error) {
-    console.error("Error fetching patient details:", error);
-    return null;
-  }
+    try {
+        const response = await fetch(`${PATIENT_API}/${token}`);
+
+        if (!response.ok) {
+            console.error("Failed to fetch patient data:", response.status);
+            return null;
+        }
+
+        const data = await response.json();
+
+        return data; // Backend returns the Patient object directly.
+
+    } catch (error) {
+        console.error("Error fetching patient details:", error);
+        return null;
+    }
 }
 
 // the Backend API for fetching the patient record(visible in Doctor Dashboard) and Appointments (visible in Patient Dashboard) are same based on user(patient/doctor).

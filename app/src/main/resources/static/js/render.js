@@ -1,21 +1,30 @@
 // render.js
 
 function selectRole(role) {
-  setRole(role);
-  const token = localStorage.getItem('token');
-  if (role === "admin") {
-    if (token) {
-      window.location.href = `/adminDashboard/${token}`;
-    }
-  } if (role === "patient") {
-    window.location.href = "/pages/patientDashboard.html";
-  } else if (role === "doctor") {
-    if (token) {
-      window.location.href = `/doctorDashboard/${token}`;
+    setRole(role);
+
+    const token = localStorage.getItem("token");
+
+    if (role === "admin") {
+        if (token) {
+            window.location.href = `/adminDashboard/${token}`;
+        } else {
+            alert("Admin token is missing. Please log in again.");
+        }
+
+    } else if (role === "doctor") {
+        if (token) {
+            window.location.href = `/doctorDashboard/${token}`;
+        } else {
+            alert("Doctor token is missing. Please log in again.");
+        }
+
+    } else if (role === "patient") {
+        window.location.href = "/pages/patientDashboard.html";
+
     } else if (role === "loggedPatient") {
-      window.location.href = "loggedPatientDashboard.html";
+        window.location.href = "loggedPatientDashboard.html";
     }
-  }
 }
 
 

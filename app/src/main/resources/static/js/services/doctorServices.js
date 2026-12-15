@@ -1,3 +1,143 @@
+
+// doctorServices.js
+
+// Import API base URL
+import { API_BASE_URL } from "../config/config.js";
+
+// Define Doctor API endpoint
+const DOCTOR_API = API_BASE_URL + "/doctor";
+
+// Get all doctors
+export async function getDoctors() {
+    try {
+        const response = await fetch(DOCTOR_API);
+        const data = await response.json();
+
+        return data.doctors || [];
+    } catch (error) {
+        console.error("Error fetching doctors:", error);
+        return [];
+    }
+}
+
+// Delete a doctor
+export async function deleteDoctor(id, token) {
+    try {
+        const response = await fetch(
+            `${DOCTOR_API}/${id}/${token}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        return {
+            success: response.ok,
+            message: data.message
+        };
+    } catch (error) {
+        console.error("Error deleting doctor:", error);
+
+        return {
+            success: false,
+            message: "Failed to delete doctor."
+        };
+    }
+}
+
+export async function saveDoctor(doctor, token) {
+    try {
+        const response = await fetch(
+            `${DOCTOR_API}/${encodeURIComponent(token)}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(doctor)
+            }
+        );
+
+        const data = await response.json();
+
+        return {
+            success: response.ok,
+            message: data.message || "No response message received."
+        };
+
+    } catch (error) {
+        console.error("Error saving doctor:", error);
+
+        return {
+            success: false,
+            message: "Failed to save doctor. Please check your connection."
+        };
+    }
+}
+
+// Filter doctors
+export async function filterDoctors(name, time, specialty) {
+    try {
+        const response = await fetch(
+            `${DOCTOR_API}/filter/${encodeURIComponent(name)}/${encodeURIComponent(time)}/${encodeURIComponent(specialty)}`
+        );
+
+        if (response.ok) {
+            const data = await response.json();
+            return data;
+        } else {
+            console.error("Failed to filter doctors:", response.status);
+
+            return {
+                doctors: []
+            };
+        }
+
+    } catch (error) {
+        console.error("Error filtering doctors:", error);
+        alert("Unable to filter doctors. Please try again.");
+
+        return {
+            doctors: []
+        };
+    }
+
+    
+}
+
+// Doctor Login
+export async function loginDoctor(data) {
+    try {
+        const response = await fetch(`${DOCTOR_API}/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                identifier: data.email,
+                password: data.password
+            })
+        });
+
+        const result = await response.json();
+
+        return {
+            success: response.ok,
+            message: result.message,
+            token: result.token
+        };
+
+    } catch (error) {
+        console.error("Error logging in doctor:", error);
+
+        return {
+            success: false,
+            message: "Unable to connect to the server. Please try again."
+        };
+    }
+}
+
 /*
   Import the base API URL from the config file
   Define a constant DOCTOR_API to hold the full endpoint for doctor-related actions

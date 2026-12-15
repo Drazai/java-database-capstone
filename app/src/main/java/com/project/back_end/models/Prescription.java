@@ -17,8 +17,7 @@ public class Prescription {
 
     // Patient's full name
     @NotNull(message = "Patient name cannot be null")
-    @Size(min = 3, max = 100,
-          message = "Patient name must be between 3 and 100 characters")
+    @Size(min = 3, max = 100, message = "Patient name must be between 3 and 100 characters")
     private String patientName;
 
     // Reference to the appointment ID in MySQL
@@ -27,19 +26,16 @@ public class Prescription {
 
     // Name of the prescribed medication
     @NotNull(message = "Medication cannot be null")
-    @Size(min = 3, max = 100,
-          message = "Medication name must be between 3 and 100 characters")
+    @Size(min = 3, max = 100, message = "Medication name must be between 3 and 100 characters")
     private String medication;
 
     // Medication dosage details
     @NotNull(message = "Dosage cannot be null")
-    @Size(min = 3, max = 20,
-          message = "Dosage must be between 3 and 20 characters")
+    @Size(min = 3, max = 20, message = "Dosage must be between 3 and 20 characters")
     private String dosage;
 
     // Optional notes from the doctor
-    @Size(max = 200,
-          message = "Doctor notes cannot exceed 200 characters")
+    @Size(max = 200, message = "Doctor notes cannot exceed 200 characters")
     private String doctorNotes;
 
     // No-argument constructor
@@ -48,8 +44,8 @@ public class Prescription {
 
     // Parameterized constructor
     public Prescription(String patientName, Long appointmentId,
-                        String medication, String dosage,
-                        String doctorNotes) {
+            String medication, String dosage,
+            String doctorNotes) {
         this.patientName = patientName;
         this.appointmentId = appointmentId;
         this.medication = medication;

@@ -1,4 +1,126 @@
-<!-- adminDashboard.html -->
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" th:href="@{/assets/images/logo/logo.png}">
+
+    <!-- Page Title -->
+    <title>Admin Dashboard</title>
+
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+
+    <!-- Utility and Rendering JavaScript -->
+    <script th:src="@{/js/render.js}" defer></script>
+    <script th:src="@{/js/util.js}" defer></script>
+
+    <!-- Header and Footer Components -->
+    <script th:src="@{/js/components/header.js}" defer></script>
+    <script th:src="@{/js/components/footer.js}" defer></script>
+</head>
+
+<body onload="renderContent()">
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <div class="wrapper">
+
+            <!-- Header Placeholder -->
+            <div id="header"></div>
+
+            <!-- Main Dashboard Content -->
+            <main class="main-content">
+
+                <!-- Search Bar -->
+                <div class="search-container">
+
+                    <input
+                        type="text"
+                        id="searchBar"
+                        class="searchBar"
+                        placeholder="Search by doctor name">
+
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-wrapper">
+
+                    <!-- Time Filter -->
+                    <div class="filter-group">
+
+                        <select id="sortByTime" class="filter-select">
+                            <option value="">Select Time</option>
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
+                        </select>
+
+                    </div>
+
+                    <!-- Specialty Filter -->
+                    <div class="filter-group">
+
+                        <select id="specialtyFilter" class="filter-select">
+                            <option value="">All Specialties</option>
+                            <option value="Cardiologist">Cardiologist</option>
+                            <option value="Dentist">Dentist</option>
+                            <option value="Dermatologist">Dermatologist</option>
+                            <option value="Neurologist">Neurologist</option>
+                            <option value="Pediatrician">Pediatrician</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Dynamic Doctor Cards -->
+                <div id="content"></div>
+
+            </main>
+
+            <!-- Footer Placeholder -->
+            <div id="footer"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div id="modal" class="modal" style="display: none;">
+
+        <div class="modal-content">
+
+            <!-- Close Button -->
+            <span id="closeModal" class="close">&times;</span>
+
+            <!-- Dynamic Modal Content -->
+            <div id="modal-body"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Admin Dashboard JavaScript Module -->
+    <script type="module"
+        th:src="@{/js/adminDashboard.js}"
+        defer></script>
+
+    <!-- Doctor Card JavaScript Module -->
+    <script type="module"
+            th:src="@{/js/components/doctorCard.js}"
+            defer></script>
+
+</body>
+
+</html>
+
 
 <!-- 
 Step-by-Step Explanation of `adminDashboard.html`

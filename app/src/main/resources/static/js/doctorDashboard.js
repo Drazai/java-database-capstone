@@ -1,3 +1,175 @@
+
+import { getAllAppointments } from "./services/appointmentRecordService.js";
+import { createPatientRow } from "./components/patientRows.js";
+
+
+// Get the appointment table body.
+const appointmentTableBody = document.getElementById("patientTableBody");
+
+
+// Get today's date in local YYYY-MM-DD format.
+function getTodayDate() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+// Initialize global variables.
+let selectedDate = getTodayDate();
+const token = localStorage.getItem("token");
+let patientName = "null";
+
+
+// Set the date picker to today's date.
+const datePicker = document.getElementById("datePicker");
+
+if (datePicker) {
+    datePicker.value = selectedDate;
+}
+
+
+// Search bar functionality.
+const searchBar = document.getElementById("searchBar");
+
+if (searchBar) {
+    searchBar.addEventListener("input", () => {
+        const searchValue = searchBar.value.trim();
+
+        patientName = searchValue === "" ? "null" : searchValue;
+
+        loadAppointments();
+    });
+}
+
+
+// Today's appointments button.
+const todayButton = document.getElementById("todayButton");
+
+if (todayButton) {
+    todayButton.addEventListener("click", () => {
+        selectedDate = getTodayDate();
+
+        if (datePicker) {
+            datePicker.value = selectedDate;
+        }
+
+        loadAppointments();
+    });
+}
+
+
+// Date picker functionality.
+if (datePicker) {
+    datePicker.addEventListener("change", () => {
+        if (datePicker.value === "") {
+            return;
+        }
+
+        selectedDate = datePicker.value;
+
+        loadAppointments();
+    });
+}
+
+
+// Display a message inside the appointment table.
+function displayTableMessage(message) {
+    appointmentTableBody.innerHTML = "";
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    appointmentTableBody.appendChild(row);
+}
+
+
+// Fetch and display appointments.
+async function loadAppointments() {
+
+    if (!appointmentTableBody) {
+        console.error("Appointment table body was not found.");
+        return;
+    }
+
+    if (!token) {
+        displayTableMessage("Session expired. Please log in again.");
+        return;
+    }
+
+    try {
+        // Fetch appointments from the backend.
+        const result = await getAllAppointments(
+            selectedDate,
+            patientName,
+            token
+        );
+
+        // Clear previous appointment rows.
+        appointmentTableBody.innerHTML = "";
+
+        // Handle either an array or an object containing appointments.
+        const appointments = Array.isArray(result)
+            ? result
+            : result?.appointments || [];
+
+        // Check whether appointments exist.
+        if (appointments.length === 0) {
+            displayTableMessage("No Appointments found for today.");
+            return;
+        }
+
+        // Create a table row for each appointment.
+        appointments.forEach(appointment => {
+
+            // Extract patient details.
+            const patient = {
+                id: appointment.patient?.id ?? appointment.patientId,
+                name: appointment.patient?.name ?? appointment.patientName,
+                phone: appointment.patient?.phone ?? appointment.patientPhone,
+                email: appointment.patient?.email ?? appointment.patientEmail
+            };
+
+            // Extract appointment and doctor IDs.
+            const appointmentId = appointment.id ?? appointment.appointmentId;
+
+            const doctorId =
+                appointment.doctor?.id ?? appointment.doctorId;
+
+            // Create the patient table row.
+            const patientRow = createPatientRow(
+                patient,
+                appointmentId,
+                doctorId
+            );
+
+            // Append the row to the table.
+            appointmentTableBody.appendChild(patientRow);
+        });
+
+    } catch (error) {
+        console.error("Error loading appointments:", error);
+
+        displayTableMessage(
+            "Error loading appointments. Try again later."
+        );
+    }
+}
+
+
+// Load today's appointments when the page is ready.
+document.addEventListener("DOMContentLoaded", () => {
+    loadAppointments();
+});
+
 /*
   Import getAllAppointments to fetch appointments from the backend
   Import createPatientRow to generate a table row for each patient appointment

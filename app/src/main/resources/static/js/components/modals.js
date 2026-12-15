@@ -1,4 +1,105 @@
 // modals.js
+
+import {  patientSignup,
+    patientLogin } from "../services/patientServices.js";
+    import { loginDoctor } from "../services/doctorServices.js";
+
+
+// Handle Patient Signup
+async function signupPatient() {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+
+    if (!name || !email || !password || !phone || !address) {
+        alert("Please complete all fields.");
+        return;
+    }
+
+    try {
+        const result = await patientSignup({
+            name,
+            email,
+            password,
+            phone,
+            address
+        });
+
+        if (result.success) {
+            alert(result.message);
+            document.getElementById("modal").style.display = "none";
+        } else {
+            alert(result.message || "Patient registration failed.");
+        }
+
+    } catch (error) {
+        console.error("Patient signup error:", error);
+        alert("Unable to register patient.");
+    }
+}
+
+
+// Handle Patient Login
+async function loginPatient() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    try {
+        const response = await patientLogin({ email, password });
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Login failed.");
+            return;
+        }
+
+        if (!result.token) {
+            alert("Authentication token was not received.");
+            return;
+        }
+
+        localStorage.setItem("token", result.token);
+        localStorage.setItem("userRole", "loggedPatient");
+
+        window.location.href = "/pages/loggedPatientDashboard.html";
+
+    } catch (error) {
+        console.error("Patient login error:", error);
+        alert("Unable to connect to the server.");
+    }
+}
+
+async function doctorLoginHandler() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    const result = await loginDoctor({ email, password });
+
+    if (!result.success) {
+        alert(result.message);
+        return;
+    }
+
+    localStorage.setItem("token", result.token);
+    localStorage.setItem("userRole", "loggedDoctor");
+
+    alert(result.message);
+
+    window.location.href = `/doctorDashboard/${encodeURIComponent(result.token)}`;
+}
+
 export function openModal(type) {
   let modalContent = '';
   if (type === 'addDoctor') {

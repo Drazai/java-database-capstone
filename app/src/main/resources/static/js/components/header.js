@@ -1,3 +1,263 @@
+
+
+/*
+ * header.js
+ * Dynamically renders the website header based on the user's role
+ * and login status.
+ */
+
+// 1. Render the header
+function renderHeader() {
+    const headerDiv = document.getElementById("header");
+
+    // Stop if this page does not contain a header element.
+    if (!headerDiv) {
+        return;
+    }
+
+    // 2. Check whether the current page is the homepage.
+    const currentPath = window.location.pathname;
+
+    if (currentPath === "/" || currentPath === "/index.html") {
+        // Clear previous session information on the homepage.
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("token");
+
+        headerDiv.innerHTML = `
+            <header class="header">
+                <div class="logo-section">
+                    <a href="/" class="logo-link">
+                        <img
+                            src="/assets/images/logo/logo.png"
+                            alt="Hospital CMS Logo"
+                            class="logo-img"
+                        >
+                        <span class="logo-title">Hospital CMS</span>
+                    </a>
+                </div>
+            </header>
+        `;
+
+        return;
+    }
+
+    // 3. Retrieve the user's role and authentication token.
+    const role = localStorage.getItem("userRole");
+    const token = localStorage.getItem("token");
+
+    // 4. Check whether the user's session is valid.
+    if (
+        (role === "loggedPatient" || role === "admin" || role === "doctor")
+        && !token
+    ) {
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("token");
+
+        alert("Session expired or invalid login. Please log in again.");
+
+        window.location.href = "/";
+        return;
+    }
+
+    // 5. Initialize the header with the logo and navigation section.
+    let headerContent = `
+        <header class="header">
+            <div class="logo-section">
+                <a href="/" class="logo-link">
+                    <img
+                        src="/assets/images/logo/logo.png"
+                        alt="Hospital CMS Logo"
+                        class="logo-img"
+                    >
+                    <span class="logo-title">Hospital CMS</span>
+                </a>
+            </div>
+
+            <nav>
+    `;
+
+    // 6. Add navigation options according to the user's role.
+
+    if (role === "admin") {
+        headerContent += `
+            <button type="button" id="addDocBtn" class="adminBtn">
+                Add Doctor
+            </button>
+
+            <button type="button" id="logoutBtn" class="adminBtn">
+                Logout
+            </button>
+        `;
+
+    } else if (role === "doctor") {
+        headerContent += `
+            <button type="button" id="doctorHomeBtn" class="adminBtn">
+                Home
+            </button>
+
+            <button type="button" id="logoutBtn" class="adminBtn">
+                Logout
+            </button>
+        `;
+
+    } else if (role === "patient") {
+        headerContent += `
+            <button type="button" id="patientLogin" class="adminBtn">
+                Login
+            </button>
+
+            <button type="button" id="patientSignup" class="adminBtn">
+                Sign Up
+            </button>
+        `;
+
+    } else if (role === "loggedPatient") {
+        headerContent += `
+            <button type="button" id="home" class="adminBtn">
+                Home
+            </button>
+
+            <button type="button" id="patientAppointments" class="adminBtn">
+                Appointments
+            </button>
+
+            <button type="button" id="logoutPatientBtn" class="adminBtn">
+                Logout
+            </button>
+        `;
+    }
+
+    // 7. Close the navigation and header elements.
+    headerContent += `
+            </nav>
+        </header>
+    `;
+
+    // 8. Insert the generated header into the page.
+    headerDiv.innerHTML = headerContent;
+
+    // 9. Attach event listeners to the generated buttons.
+    attachHeaderButtonListeners();
+}
+
+
+// 10. Attach event listeners to header buttons.
+function attachHeaderButtonListeners() {
+
+    // Add Doctor button (Admin).
+    const addDoctorBtn = document.getElementById("addDocBtn");
+
+    if (addDoctorBtn) {
+        addDoctorBtn.addEventListener("click", () => {
+            import("./modals.js")
+                .then(({ openModal }) => {
+                    openModal("addDoctor");
+                })
+                .catch(error => {
+                    console.error("Unable to open Add Doctor modal:", error);
+                });
+        });
+    }
+
+    // Patient Login button.
+    const patientLoginBtn = document.getElementById("patientLogin");
+
+    if (patientLoginBtn) {
+        patientLoginBtn.addEventListener("click", () => {
+            import("./modals.js")
+                .then(({ openModal }) => {
+                    openModal("patientLogin");
+                })
+                .catch(error => {
+                    console.error("Unable to open Patient Login modal:", error);
+                });
+        });
+    }
+
+    // Patient Sign Up button.
+    const patientSignupBtn = document.getElementById("patientSignup");
+
+    if (patientSignupBtn) {
+        patientSignupBtn.addEventListener("click", () => {
+            import("./modals.js")
+                .then(({ openModal }) => {
+                    openModal("patientSignup");
+                })
+                .catch(error => {
+                    console.error("Unable to open Patient Signup modal:", error);
+                });
+        });
+    }
+
+    // Doctor Home button.
+    const doctorHomeBtn = document.getElementById("doctorHomeBtn");
+
+    if (doctorHomeBtn) {
+        doctorHomeBtn.addEventListener("click", () => {
+            if (typeof selectRole === "function") {
+                selectRole("doctor");
+            } else {
+                console.error("selectRole() is not available.");
+            }
+        });
+    }
+
+    // Logged-in Patient Home button.
+    const homeBtn = document.getElementById("home");
+
+    if (homeBtn) {
+        homeBtn.addEventListener("click", () => {
+            window.location.href = "/pages/loggedPatientDashboard.html";
+        });
+    }
+
+    // Patient Appointments button.
+    const appointmentsBtn = document.getElementById("patientAppointments");
+
+    if (appointmentsBtn) {
+        appointmentsBtn.addEventListener("click", () => {
+            window.location.href = "/pages/patientAppointments.html";
+        });
+    }
+
+    // Logout button (Admin or Doctor).
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", logout);
+    }
+
+    // Logout button (Logged-in Patient).
+    const logoutPatientBtn = document.getElementById("logoutPatientBtn");
+
+    if (logoutPatientBtn) {
+        logoutPatientBtn.addEventListener("click", logoutPatient);
+    }
+}
+
+
+// 11. Logout function for Admin and Doctor.
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userRole");
+
+    window.location.href = "/";
+}
+
+
+// 12. Logout function for Logged-in Patient.
+function logoutPatient() {
+    localStorage.removeItem("token");
+
+    // Change the role back to a regular patient.
+    localStorage.setItem("userRole", "patient");
+
+    window.location.href = "/pages/patientDashboard.html";
+}
+
+
+// 13. Render the header when this script loads.
+renderHeader();
 /*
   Step-by-Step Explanation of Header Section Rendering
 

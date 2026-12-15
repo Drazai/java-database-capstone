@@ -1,136 +1,146 @@
+
 // patientDashboard.js
-import { getDoctors } from './services/doctorServices.js';
-import { openModal } from './components/modals.js';
+
+import { getDoctors, filterDoctors } from './services/doctorServices.js';
 import { createDoctorCard } from './components/doctorCard.js';
-import { filterDoctors } from './services/doctorServices.js';//call the same function to avoid duplication coz the functionality was same
 import { patientSignup, patientLogin } from './services/patientServices.js';
 
-
-
+// Run after the HTML document has been loaded
 document.addEventListener("DOMContentLoaded", () => {
-  loadDoctorCards();
+    loadDoctorCards();
+
+    // Search and filter event listeners
+    const searchBar = document.getElementById("searchBar");
+    const filterTime = document.getElementById("filterTime");
+    const filterSpecialty = document.getElementById("filterSpecialty");
+
+    if (searchBar) {
+        searchBar.addEventListener("input", filterDoctorsOnChange);
+    }
+
+    if (filterTime) {
+        filterTime.addEventListener("change", filterDoctorsOnChange);
+    }
+
+    if (filterSpecialty) {
+        filterSpecialty.addEventListener("change", filterDoctorsOnChange);
+    }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("patientSignup");
-  if (btn) {
-    btn.addEventListener("click", () => openModal("patientSignup"));
-  }
-});
+// Load all doctors
+async function loadDoctorCards() {
+    try {
+        const doctors = await getDoctors();
+        renderDoctorCards(doctors);
+    } catch (error) {
+        console.error("Failed to load doctors:", error);
+    }
+}
 
-document.addEventListener("DOMContentLoaded", () => {
-  const loginBtn = document.getElementById("patientLogin")
-  if (loginBtn) {
-    loginBtn.addEventListener("click", () => {
-      openModal("patientLogin")
-    })
-  }
-})
+// Render doctor cards
+function renderDoctorCards(doctors) {
+    const contentDiv = document.getElementById("content");
 
-function loadDoctorCards() {
-  getDoctors()
-    .then(doctors => {
-      const contentDiv = document.getElementById("content");
-      contentDiv.innerHTML = "";
+    if (!contentDiv) {
+        console.error("Content element not found.");
+        return;
+    }
 
-      doctors.forEach(doctor => {
+    contentDiv.innerHTML = "";
+
+    if (!doctors || doctors.length === 0) {
+        contentDiv.innerHTML = "<p>No doctors found.</p>";
+        return;
+    }
+
+    doctors.forEach(doctor => {
         const card = createDoctorCard(doctor);
         contentDiv.appendChild(card);
-      });
-    })
-    .catch(error => {
-      console.error("Failed to load doctors:", error);
-    });
-}
-// Filter Input
-document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
-document.getElementById("filterTime").addEventListener("change", filterDoctorsOnChange);
-document.getElementById("filterSpecialty").addEventListener("change", filterDoctorsOnChange);
-
-
-
-function filterDoctorsOnChange() {
-  const searchBar = document.getElementById("searchBar").value.trim();
-  const filterTime = document.getElementById("filterTime").value;
-  const filterSpecialty = document.getElementById("filterSpecialty").value;
-
-
-  const name = searchBar.length > 0 ? searchBar : null;
-  const time = filterTime.length > 0 ? filterTime : null;
-  const specialty = filterSpecialty.length > 0 ? filterSpecialty : null;
-
-  filterDoctors(name, time, specialty)
-    .then(response => {
-      const doctors = response.doctors;
-      const contentDiv = document.getElementById("content");
-      contentDiv.innerHTML = "";
-
-      if (doctors.length > 0) {
-        console.log(doctors);
-        doctors.forEach(doctor => {
-          const card = createDoctorCard(doctor);
-          contentDiv.appendChild(card);
-        });
-      } else {
-        contentDiv.innerHTML = "<p>No doctors found with the given filters.</p>";
-        console.log("Nothing");
-      }
-    })
-    .catch(error => {
-      console.error("Failed to filter doctors:", error);
-      alert("❌ An error occurred while filtering doctors.");
     });
 }
 
-window.signupPatient = async function () {
-  try {
-    const name = document.getElementById("name").value;
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
-    const phone = document.getElementById("phone").value;
-    const address = document.getElementById("address").value;
+// Filter doctors based on search and filter selections
+async function filterDoctorsOnChange() {
+    const searchValue = document.getElementById("searchBar")?.value.trim() || "";
+    const timeValue = document.getElementById("filterTime")?.value || "";
+    const specialtyValue = document.getElementById("filterSpecialty")?.value || "";
 
-    const data = { name, email, password, phone, address };
-    const { success, message } = await patientSignup(data);
-    if (success) {
-      alert(message);
-      document.getElementById("modal").style.display = "none";
-      window.location.reload();
+    const name = searchValue.length > 0 ? searchValue : null;
+    const time = timeValue.length > 0 ? timeValue : null;
+    const specialty = specialtyValue.length > 0 ? specialtyValue : null;
+
+    try {
+        const response = await filterDoctors(name, time, specialty);
+        const doctors = response?.doctors || [];
+
+        renderDoctorCards(doctors);
+
+        if (doctors.length === 0) {
+            document.getElementById("content").innerHTML =
+                "<p>No doctors found with the given filters.</p>";
+        }
+    } catch (error) {
+        console.error("Failed to filter doctors:", error);
+        alert("An error occurred while filtering doctors.");
     }
-    else alert(message);
-  } catch (error) {
-    console.error("Signup failed:", error);
-    alert("❌ An error occurred while signing up.");
-  }
+}
+
+// Patient signup
+window.signupPatient = async function () {
+    try {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const phone = document.getElementById("phone").value.trim();
+        const address = document.getElementById("address").value.trim();
+
+        const data = { name, email, password, phone, address };
+
+        const { success, message } = await patientSignup(data);
+
+        if (success) {
+            alert(message);
+            document.getElementById("modal").style.display = "none";
+            window.location.reload();
+        } else {
+            alert(message);
+        }
+
+    } catch (error) {
+        console.error("Signup failed:", error);
+        alert("An error occurred while signing up.");
+    }
 };
 
+// Patient login
 window.loginPatient = async function () {
-  try {
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+    try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-    const data = {
-      email,
-      password
+        const data = { email, password };
+
+        const response = await patientLogin(data);
+
+        if (response.ok) {
+            const result = await response.json();
+
+            if (!result.token) {
+                throw new Error("Login response did not contain a token.");
+            }
+
+            // Save the authentication token before changing the role
+            localStorage.setItem("token", result.token);
+
+            // Set the role and navigate to the logged-in patient dashboard
+            window.selectRole("loggedPatient");
+
+        } else {
+            alert("Invalid credentials!");
+        }
+
+    } catch (error) {
+        console.error("Login failed:", error);
+        alert("Failed to login. Please try again.");
     }
-    console.log("loginPatient :: ", data)
-    const response = await patientLogin(data);
-    console.log("Status Code:", response.status);
-    console.log("Response OK:", response.ok);
-    if (response.ok) {
-      const result = await response.json();
-      console.log(result);
-      selectRole('loggedPatient');
-      localStorage.setItem('token', result.token)
-      window.location.href = '/pages/loggedPatientDashboard.html';
-    } else {
-      alert('❌ Invalid credentials!');
-    }
-  }
-  catch (error) {
-    alert("❌ Failed to Login : ", error);
-    console.log("Error :: loginPatient :: ", error)
-  }
-
-
-}
+};
